@@ -1,0 +1,17 @@
+{
+  "name": "claude-cockpit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dashboard de uso e custo estimado das contas Claude Code",
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "build": "npm run build --prefix frontend",
+    "test": "bash scripts/check.sh",
+    "test:backend": "cd backend && uv run pytest",
+    "test:frontend": "npm run test --prefix frontend",
+    "lint": "bash scripts/lint.sh",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f"
+  }
+}

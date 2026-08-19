@@ -1,0 +1,60 @@
+name: claude-cockpit
+
+services:
+  cockpit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: claude-cockpit
+    volumes:
+      # Somente leitura: os transcripts sao a fonte de dados e vivem no host.
+      # Bind mount e inevitavel aqui -- o dado de entrada pertence ao host,
+      # nao ao aplicativo.
+      - ${CLAUDE_DATA_DIR:-./.claude-data}:/data/claude:${CLAUDE_DATA_MODE:-ro}
+      # O .claude.json fica ao lado do diretorio de dados e carrega a
+      # identidade da conta (email, organizacao, plano).
+      - ${CLAUDE_CONFIG_FILE:-./.claude-data.json}:/data/.claude.json:ro
+      # Volume nomeado para o estado do proprio app (contas registradas).
+      - cockpit-state:/var/lib/cockpit
+      # Lixeira no host: mesma pasta usada por `npm run dev`, para nao existirem
+      # duas lixeiras diferentes dependendo do modo de execucao.
+      - ${COCKPIT_TRASH_HOST_DIR:-./.cockpit-trash}:/var/lib/cockpit/trash
+    environment:
+      COCKPIT_LOG_LEVEL: "${COCKPIT_LOG_LEVEL:-INFO}"
+      COCKPIT_AUTO_DETECT_DIRS: "${COCKPIT_AUTO_DETECT_DIRS:-/data/claude}"
+      COCKPIT_ACCOUNTS_FILE: "/var/lib/cockpit/accounts.json"
+      COCKPIT_CORS_ORIGINS: "${COCKPIT_CORS_ORIGINS:-http://localhost:8787}"
+      # Exclusao de transcript. Exige CLAUDE_DATA_MODE=rw para funcionar.
+      COCKPIT_ALLOW_DELETE: "${COCKPIT_ALLOW_DELETE:-false}"
+      COCKPIT_TRASH_DIR: "/var/lib/cockpit/trash"
+    ports:
+      # Sintaxe longa: interface explicita, acesso apenas local.
+      - target: 8787
+        published: 8787
+        host_ip: 127.0.0.1
+        protocol: tcp
+        mode: host
+    networks:
+      - cockpit-net
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8787/health', timeout=3).status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    security_opt:
+      - "no-new-privileges:true"
+
+networks:
+  cockpit-net:
+    name: cockpit-net
+    driver: bridge
+
+volumes:
+  cockpit-state:
+    name: cockpit-state

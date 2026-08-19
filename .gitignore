@@ -1,0 +1,37 @@
+# Segredos e configuracao local
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+coverage/
+
+# Editores e SO
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Runtime local
+*.log
+accounts.json
+
+# Dados locais (defaults do docker-compose.yml quando nao ha .env)
+.claude-data/
+.claude-data.json
+.cockpit-trash/

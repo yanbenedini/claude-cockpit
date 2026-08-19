@@ -1,0 +1,7 @@
+failure-threshold: warning
+trustedRegistries:
+  - docker.io
+  - ghcr.io
+  - mcr.microsoft.com
+  - gcr.io
+ignored: []

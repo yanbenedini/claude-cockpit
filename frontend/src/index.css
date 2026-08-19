@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Paleta inspirada no app do Claude: fundo areia quente no claro, grafite quente
+  no escuro, com o coral da marca como acento. Tudo em token -- nenhum
+  componente usa cor literal.
+*/
+@layer base {
+  :root {
+    --background: 48 27% 97%;
+    --foreground: 60 3% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 60 3% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 60 3% 8%;
+    --primary: 14 63% 59%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 45 22% 92%;
+    --secondary-foreground: 60 3% 20%;
+    --muted: 45 20% 93%;
+    --muted-foreground: 50 4% 42%;
+    --accent: 45 25% 90%;
+    --accent-foreground: 60 3% 12%;
+    --destructive: 0 65% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 45% 38%;
+    --success-foreground: 0 0% 100%;
+    --warning: 35 85% 45%;
+    --warning-foreground: 0 0% 100%;
+    --border: 45 15% 87%;
+    --input: 45 15% 87%;
+    --ring: 14 63% 59%;
+    --chart-1: 14 63% 59%;
+    --chart-2: 199 62% 45%;
+    --chart-3: 152 45% 42%;
+    --chart-4: 265 45% 58%;
+    --chart-5: 35 85% 52%;
+    --radius: 0.75rem;
+  }
+
+  [data-theme='dark'] {
+    --background: 60 3% 11%;
+    --foreground: 48 27% 96%;
+    --card: 60 3% 14%;
+    --card-foreground: 48 27% 96%;
+    --popover: 60 3% 15%;
+    --popover-foreground: 48 27% 96%;
+    --primary: 14 63% 61%;
+    --primary-foreground: 60 3% 10%;
+    --secondary: 60 3% 19%;
+    --secondary-foreground: 48 20% 90%;
+    --muted: 60 3% 18%;
+    --muted-foreground: 50 6% 64%;
+    --accent: 60 3% 21%;
+    --accent-foreground: 48 27% 96%;
+    --destructive: 0 62% 56%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 42% 48%;
+    --success-foreground: 60 3% 10%;
+    --warning: 35 80% 56%;
+    --warning-foreground: 60 3% 10%;
+    --border: 60 3% 22%;
+    --input: 60 3% 24%;
+    --ring: 14 63% 61%;
+    --chart-1: 14 70% 64%;
+    --chart-2: 199 65% 58%;
+    --chart-3: 152 45% 52%;
+    --chart-4: 265 55% 70%;
+    --chart-5: 35 85% 62%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-border;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/40;
+  }
+}
+
+@layer utilities {
+  .numeric {
+    font-variant-numeric: tabular-nums;
+  }
+}
