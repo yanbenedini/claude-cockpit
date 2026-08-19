@@ -35,3 +35,11 @@ accounts.json
 .claude-data/
 .claude-data.json
 .cockpit-trash/
+
+
+#caveman
+.clinerules/
+.cursor/
+.opencode/
+.windsurf/
+.github/copilot-instructions.md
