@@ -1,0 +1,76 @@
+name: CI/CD
+
+# Every push to master: run the full check suite and, if it passes, ask Komodo to
+# deploy the "claude-cockpit" stack on the yanlab host. Pull requests: checks only
+# (secrets are not exposed to pull requests from forks).
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+
+      - name: Tests, types and lint (backend + frontend)
+        run: bash scripts/check.sh
+
+      - name: Compose files are valid
+        run: docker compose -f docker-compose.yml -f compose.yanlab.yaml --env-file .env.example config --quiet
+
+      - name: No secrets committed
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 \
+            git /repo --redact --no-banner --exit-code 1
+
+  deploy:
+    name: Deploy (Komodo)
+    needs: test
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Trigger stack deploy
+        env:
+          KOMODO_WEBHOOK_URL: ${{ secrets.KOMODO_WEBHOOK_URL }}
+          KOMODO_WEBHOOK_SECRET: ${{ secrets.KOMODO_WEBHOOK_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KOMODO_WEBHOOK_URL" ] || [ -z "$KOMODO_WEBHOOK_SECRET" ]; then
+            echo "::error::Set the KOMODO_WEBHOOK_URL and KOMODO_WEBHOOK_SECRET repository secrets."
+            exit 1
+          fi
+          # Same shape as a GitHub push webhook: Komodo checks the signature and the branch (ref).
+          body=$(printf '{"ref":"refs/heads/master","after":"%s"}' "$GITHUB_SHA")
+          sig="sha256=$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$KOMODO_WEBHOOK_SECRET" -r | cut -d' ' -f1)"
+          curl --fail-with-body -sS -X POST "$KOMODO_WEBHOOK_URL" \
+            -H 'Content-Type: application/json' \
+            -H 'X-GitHub-Event: push' \
+            -H "X-Hub-Signature-256: $sig" \
+            -d "$body"
+          echo "Deploy requested from Komodo for $GITHUB_SHA."

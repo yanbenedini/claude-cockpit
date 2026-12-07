@@ -1,0 +1,15 @@
+# Host-specific override for the yanlab deploy (Komodo stack "claude-cockpit").
+# Komodo runs: docker compose -f docker-compose.yml -f compose.yanlab.yaml up -d
+#
+# Joins the external Cloudflare Tunnel network so cloudflared reaches the app at
+# http://claude-cockpit:8787 (route claude-cockpit.ymoura.com.br in the tunnel).
+# Public access is gated by Cloudflare Access; there is no Traefik route, so the
+# origin cannot be reached around Access. The 127.0.0.1:8787 port stays for local use.
+services:
+  cockpit:
+    networks:
+      - cloudflare-network
+
+networks:
+  cloudflare-network:
+    external: true
